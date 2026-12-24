@@ -1,6 +1,6 @@
 'use strict';
 // Sube la versión (v2, v3, ...) cada vez que cambies cualquier archivo de la app.
-const CACHE_NAME = "rutina-postura-v2";
+const CACHE_NAME = "rutina-postura-v3";
 const PREFIX = "rutina-postura-";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const PHOTOS = [
@@ -67,10 +67,10 @@ self.addEventListener("fetch", event => {
         if (response.ok) cache.put(request, response.clone());
         return response;
       } catch (error) {
-        if (request.mode === "navigate") {
-          const index = await cache.match("./index.html");
-          if (index) return index;
-        }
+        // Respaldo sin conexión: se ignora ?mode=... para que los accesos directos abran igual.
+        const fallback = await caches.match(event.request, { ignoreSearch: true })
+          || (request.mode === "navigate" ? await cache.match("./index.html") : null);
+        if (fallback) return fallback;
         throw error;
       }
     })

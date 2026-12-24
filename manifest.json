@@ -1,7 +1,7 @@
 {
   "name": "Rutina Postura",
   "short_name": "Postura",
-  "description": "Rutina diaria de postura, fuerza y movilidad. Funciona sin conexión.",
+  "description": "Entreno y comida en una sola app: rutina de postura y registro de alimentos. Funciona sin conexión.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,51 @@
   "theme_color": "#0a0a0a",
   "background_color": "#0a0a0a",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Entreno",
+      "short_name": "Entreno",
+      "description": "Abrir la rutina de hoy",
+      "url": "./index.html?mode=training",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Comida",
+      "short_name": "Comida",
+      "description": "Abrir el registro de comida de hoy",
+      "url": "./index.html?mode=nutrition",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
