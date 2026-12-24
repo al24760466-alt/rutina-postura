@@ -1,6 +1,6 @@
 'use strict';
 // Sube la versión (v2, v3, ...) cada vez que cambies cualquier archivo de la app.
-const CACHE_NAME = "rutina-postura-v3";
+const CACHE_NAME = "rutina-postura-v4";
 const PREFIX = "rutina-postura-";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const PHOTOS = [

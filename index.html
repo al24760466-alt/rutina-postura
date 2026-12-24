@@ -323,6 +323,47 @@ input[type=checkbox].switch:checked::after{content:none}
 .chart .c-grid{stroke:var(--border)}
 .warn{color:var(--warn)}
 
+/* ----- Método de la mano ----- */
+.hand{padding:12px 0;border-top:1px solid var(--border)}
+.hand:first-child{padding-top:0;border-top:0}
+.hand:last-child{padding-bottom:0}
+.hand-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hand-h b{font-size:16px}
+.hand-v{font-size:26px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hand-v small{font-size:13px;font-weight:500;color:var(--muted)}
+.hand .bar{margin-top:8px}
+.hand-f{display:flex;align-items:center;gap:8px;margin-top:8px}
+.hand-f small{flex:1;min-width:0;font-size:12px;line-height:1.3;color:var(--muted)}
+.step{width:56px;height:48px;flex:0 0 56px;padding:0;background:var(--surface-2);border:1px solid var(--border-2);border-radius:12px;font-size:26px;line-height:1}
+.step.plus{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.step:disabled{opacity:.35;cursor:default}
+.stepline{display:flex;align-items:center;gap:8px;min-height:60px;border-top:1px solid var(--border)}
+.stepline span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.2}
+.stepline span small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.stepline b{min-width:36px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+#sheetHand{margin-bottom:10px}
+.casera{margin-bottom:12px}
+.copy{min-height:60px;margin-bottom:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .btn{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ing-wrap{display:inline-flex;gap:2px;max-width:100%}
+.ing{min-height:44px;padding:8px 14px;background:var(--surface);border:1px solid var(--border-2);border-radius:999px;font-size:14px;line-height:1.2;text-align:left}
+.ing[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
+.ing[aria-pressed=true]::before{content:"✓ "}
+.ing-x{width:44px;height:44px;padding:0;background:none;border:1px solid var(--border);border-radius:999px;font-size:20px}
+.add-ing{display:flex;gap:8px;margin-top:12px}
+.add-ing input[type=text]{flex:1;min-width:0}
+.add-ing .btn{width:auto;min-height:44px}
+.slot{display:flex;align-items:center;gap:8px;min-height:68px;padding:8px 0;border-top:1px solid var(--border)}
+.slot:first-of-type{border-top:0}
+.slot small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.slot b{display:block;font-size:17px;line-height:1.25}
+.slot b.mut{font-size:14px;font-weight:600}
+.slot .btn{width:auto;min-height:44px;margin:0;padding:8px 12px;font-size:14px}
+.slot .icon-btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.tpl-add button:disabled{opacity:.4}
+
 /* ----- Cruce entre modos (lado Entreno) ----- */
 .day{position:relative}
 .day .dot,.dot-key{width:5px;height:5px;background:currentColor;border-radius:50%}
@@ -393,19 +434,29 @@ try {
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
   <form id="mealForm" novalidate>
-    <h2 id="sheetTitle">Agregar comida</h2>
-    <label class="field"><span>Nombre</span><input type="text" name="mname" maxlength="120" autocomplete="off"></label>
-    <div class="choice" id="mealBlocks" role="group" aria-label="Momento del día">
+    <h2 id="sheetTitle">Registrar platillo</h2>
+    <label class="field" data-only="meal tpl"><span>Nombre</span><input type="text" name="mname" maxlength="120" autocomplete="off"></label>
+    <div data-only="casera">
+      <div class="choice" id="sizeChoice" role="group" aria-label="Tamaño">
+        <button type="button" data-size="chica">Chica</button>
+        <button type="button" data-size="mediana">Mediana</button>
+        <button type="button" data-size="grande">Grande</button>
+      </div>
+      <label class="check"><input type="checkbox" name="mgood"><span>Traía buena proteína</span></label>
+      <label class="check"><input type="checkbox" name="mveg"><span>Traía verdura</span></label>
+    </div>
+    <div class="choice" id="mealBlocks" role="group" aria-label="Momento del día" data-only="meal casera">
       <button type="button" data-block="desayuno">Desayuno</button>
       <button type="button" data-block="comida">Comida</button>
       <button type="button" data-block="cena">Cena</button>
       <button type="button" data-block="snack">Snack</button>
     </div>
-    <div class="grid2">
-      <label class="field"><span>Proteína (g)</span><input type="text" name="mprotein" inputmode="decimal" autocomplete="off"></label>
-      <label class="field"><span>Calorías (kcal aprox.)</span><input type="text" name="mkcal" inputmode="numeric" autocomplete="off"></label>
+    <div id="sheetHand"></div>
+    <div class="grid2" data-only="grams">
+      <label class="field"><span>Proteína (g, opcional)</span><input type="text" name="mprotein" inputmode="decimal" autocomplete="off"></label>
+      <label class="field"><span>Kcal (opcional)</span><input type="text" name="mkcal" inputmode="numeric" autocomplete="off"></label>
     </div>
-    <label class="field"><span>Nota (opcional)</span><input type="text" name="mnote" maxlength="300" autocomplete="off"></label>
+    <label class="field" data-only="meal tpl"><span>Nota (opcional)</span><input type="text" name="mnote" maxlength="300" autocomplete="off"></label>
     <button type="submit" class="btn primary">Guardar</button>
     <button type="button" class="btn ghost" data-sheet="cancel">Cancelar</button>
   </form>
@@ -519,8 +570,8 @@ const STATUS = {
   pendiente: { l: 'Pendiente', ic: '' }
 };
 const HABITS = [
-  ['protein', s => `Proteína diaria · meta ${s.proteinGoal} g`],
-  ['food', s => `Comida entera · referencia ~${s.kcalRef} kcal`],
+  ['protein', s => `Proteína diaria · meta ${s.goalP} palmas${s.showKcal ? ` (${s.proteinGoal} g)` : ''}`],
+  ['food', s => s.showKcal ? `Comida entera · referencia ~${s.kcalRef} kcal` : 'Comida entera (sin ultraprocesados)'],
   ['sleep', () => 'Dormir 7-8 h'],
   ['knee', () => 'Microflexión de rodillas al estar parado (no bloquear atrás)'],
   ['nose', () => 'Respiración nasal y lengua en paladar'],
@@ -562,21 +613,56 @@ const CHEV = '<svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/>
 const KEY = 'rutina-postura:datos';
 const LB = 2.2046226218;
 const DEFAULTS = { height: 1.70, startWeight: 79, unit: 'kg', proteinGoal: '135-155', kcalRef: '2100-2250', sound: true,
-  proteinTarget: 145, kcalTarget: 2150, waterGoal: 2500, startScreen: 'last' };
+  proteinTarget: 145, kcalTarget: 2150, waterGoal: 2500, startScreen: 'last',
+  goalP: 4, goalV: 5, goalC: 3, goalG: 3, step: 0.5, showKcal: false };
 
 const MEAL_BLOCKS = [['desayuno', 'Desayuno'], ['comida', 'Comida'], ['cena', 'Cena'], ['snack', 'Snack']];
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-/* Comidas base precargadas: valores aproximados y editables. */
+/* ----- Método de la mano: porciones, plantillas y refri ----- */
+const HAND = [
+  { k: 'p', goal: 'goalP', name: 'Proteína', unit: 'palmas', one: 'palma', note: '2-3 huevos = 1 palma aprox.' },
+  { k: 'v', goal: 'goalV', name: 'Verdura y fruta', unit: 'raciones', one: 'ración', note: '2 palmas de verdura o 1 mano de fruta = 1 ración' },
+  { k: 'c', goal: 'goalC', name: 'Carbohidratos', unit: 'puños', one: 'puño', note: 'Avena, arroz, frijol, papa o 2-3 tortillas de maíz' },
+  { k: 'g', goal: 'goalG', name: 'Grasas saludables', unit: 'pulgares', one: 'pulgar', note: 'Aceite de oliva extra virgen, aguacate' }
+];
+const PORTIONS = HAND.map(h => h.k);
+const portions = (p = 0, v = 0, c = 0, g = 0) => ({ p, v, c, g });
+/* Comidas base precargadas, en porciones de la mano. */
 const defaultTemplates = () => [
-  ['base-1', 'Huevos revueltos con nopales/calabacita y tortillas de maíz', 24, 430],
-  ['base-2', 'Avena con leche de soya o avena y café negro', 14, 360],
-  ['base-3', 'Pechuga de pollo a la plancha/freidora de aire con calabacita y aceite de oliva', 38, 420],
-  ['base-4', 'Comida casera — Porción chica', 22, 500],
-  ['base-5', 'Comida casera — Porción mediana', 32, 680],
-  ['base-6', 'Comida casera — Porción grande', 42, 850]
-].map(([id, name, protein, kcal]) => ({ id, name, protein, kcal, note: '' }));
+  ['base-1', 'Huevos con nopales/calabacita y tortillas de maíz', 1, 1, 1, 1],
+  ['base-2', 'Avena con leche de soya o avena y café negro', 0.5, 0, 1, 0.5],
+  ['base-3', 'Pechuga de pollo en freidora de aire con calabacita y aceite de oliva', 1.5, 1, 0, 1],
+  ['base-pasta', 'Pasta o ravioles con puré de tomate natural y pollo/carne', 1, 0.5, 1.5, 0.5],
+  ['base-atun', 'Atún con verduras, aguacate y tortillas/tostadas', 1, 1, 1, 1]
+].map(([id, name, p, v, c, g]) => ({ id, name, p, v, c, g, protein: null, kcal: null, note: '' }));
+/* Plantillas precargadas de la versión anterior (tenían kcal): así se convierten a porciones. */
+const OLD_PORTIONS = { 'base-1': [1, 1, 1, 1], 'base-2': [0.5, 0, 1, 0.5], 'base-3': [1.5, 1, 0, 1], 'base-4': [1, 1, 1, 1], 'base-5': [1, 1, 1.5, 1], 'base-6': [2, 1.5, 2, 1] };
+function migrateTemplates(list) {
+  list.forEach(t => {
+    if (PORTIONS.some(k => t[k])) return;
+    if (OLD_PORTIONS[t.id]) [t.p, t.v, t.c, t.g] = OLD_PORTIONS[t.id];
+    else if (t.protein) t.p = Math.round(t.protein / 24 * 2) / 2;
+  });
+  for (const extra of defaultTemplates().slice(3)) if (!list.some(t => t.id === extra.id)) list.push(extra);
+  return list;
+}
 
-const freshState = () => ({ app: 'rutina-postura', version: 1, settings: Object.assign({}, DEFAULTS), meta: { createdAt: todayStr(), lastBackup: null }, days: {}, templates: defaultTemplates() });
+const FRIDGE_CATS = [['prot', 'Proteínas'], ['veg', 'Verduras y fruta'], ['carb', 'Carbohidratos'], ['fat', 'Grasas y básicos']];
+/* draw: false = condimento o bebida; se puede marcar, pero el Armador no lo sortea. */
+const ING = [
+  ['huevo', 'prot', 'huevo'], ['pechuga', 'prot', 'pechuga de pollo'], ['muslo', 'prot', 'muslo de pollo'], ['res', 'prot', 'bistec o carne molida magra'],
+  ['pescado', 'prot', 'pescado'], ['atun', 'prot', 'atún en agua'], ['frijoles', 'prot', 'frijoles cocidos'], ['lentejas', 'prot', 'lentejas'], ['tofu', 'prot', 'tofu o queso fresco'],
+  ['calabacita', 'veg', 'calabacita'], ['nopales', 'veg', 'nopales'], ['jitomate', 'veg', 'jitomate'], ['cebolla', 'veg', 'cebolla'], ['espinaca', 'veg', 'espinaca'],
+  ['brocoli', 'veg', 'brócoli'], ['zanahoria', 'veg', 'zanahoria'], ['pepino', 'veg', 'pepino'], ['lechuga', 'veg', 'lechuga'], ['pico', 'veg', 'pico de gallo/chile'],
+  ['platano', 'veg', 'plátano'], ['manzana', 'veg', 'manzana'], ['limon', 'veg', 'limón', false],
+  ['avena', 'carb', 'avena'], ['tortillas', 'carb', 'tortillas de maíz'], ['arroz', 'carb', 'arroz'], ['papa', 'carb', 'papa'], ['camote', 'carb', 'camote'],
+  ['pan', 'carb', 'pan integral'], ['pasta', 'carb', 'pasta o ravioles'],
+  ['aceite', 'fat', 'aceite de oliva extra virgen'], ['aguacate', 'fat', 'aguacate'], ['soya', 'fat', 'leche de soya', false], ['lecheavena', 'fat', 'leche de avena', false],
+  ['pure', 'fat', 'puré de tomate natural', false], ['cacahuate', 'fat', 'crema de cacahuate natural'], ['cafe', 'fat', 'café negro', false], ['especias', 'fat', 'ajo/sal/especias', false]
+].map(([id, cat, name, draw]) => ({ id, cat, name, draw: draw !== false }));
+const BASIC_IDS = ['huevo', 'pechuga', 'atun', 'frijoles', 'calabacita', 'nopales', 'jitomate', 'cebolla', 'platano', 'limon', 'avena', 'tortillas', 'arroz', 'aceite', 'aguacate', 'cafe', 'especias'];
+
+const freshState = () => ({ app: 'rutina-postura', version: 1, settings: Object.assign({}, DEFAULTS), meta: { createdAt: todayStr(), lastBackup: null }, days: {}, templates: defaultTemplates(), fridge: { on: {}, custom: [] }, handVersion: 1 });
 const newDay = () => ({ sets: {}, cardio: null, habits: {}, weight: null, protein: null, note: '', manual: null, extra: [], finishedAt: null });
 const newCardio = () => ({ mode: 'bici', min: null, km: null, knee: 0, foot: 0, note: '', done: false });
 const newSet = () => ({ d: false, w: null, r: null });
@@ -595,7 +681,8 @@ function cleanFood(v) {
     name: strOr(v.name, '', 120).trim() || 'Sin nombre',
     protein: numOr(v.protein),
     kcal: numOr(v.kcal),
-    note: strOr(v.note, '', 300)
+    note: strOr(v.note, '', 300),
+    p: Math.min(numOr(v.p, 0), 50), v: Math.min(numOr(v.v, 0), 50), c: Math.min(numOr(v.c, 0), 50), g: Math.min(numOr(v.g, 0), 50)
   };
 }
 function cleanNutrition(n) {
@@ -603,7 +690,21 @@ function cleanNutrition(n) {
     const food = cleanFood(m);
     return food && Object.assign(food, { block: MEAL_BLOCKS.some(b => b[0] === m.block) ? m.block : 'snack' });
   }).filter(Boolean);
-  return { meals, water: Math.min(numOr(n.water, 0), 20000) };
+  /* Ajustes hechos con los botones +/- (pueden restar porciones de un platillo). */
+  const signed = x => typeof x === 'number' && isFinite(x) ? Math.max(-50, Math.min(50, x)) : 0;
+  const hand = isObj(n.hand) ? n.hand : {};
+  return { meals, water: Math.min(numOr(n.water, 0), 20000), hand: portions(signed(hand.p), signed(hand.v), signed(hand.c), signed(hand.g)) };
+}
+function cleanFridge(raw) {
+  const custom = (Array.isArray(raw.custom) ? raw.custom : []).slice(0, 200).map(x => {
+    if (!isObj(x) || !FRIDGE_CATS.some(c => c[0] === x.cat) || !strOr(x.name).trim()) return null;
+    const id = typeof x.id === 'string' && /^own-[\w-]{1,40}$/.test(x.id) ? x.id : 'own-' + newId();
+    return { id, cat: x.cat, name: x.name.trim().slice(0, 60) };
+  }).filter(Boolean);
+  const on = {};
+  const source = isObj(raw.on) ? raw.on : {};
+  ING.concat(custom).forEach(i => { if (own(source, i.id) && source[i.id] === true) on[i.id] = true; });
+  return { on, custom };
 }
 function cleanDay(v) {
   const day = newDay();
@@ -647,9 +748,19 @@ function cleanState(raw) {
     proteinTarget: numOr(s.proteinTarget) || DEFAULTS.proteinTarget,
     kcalTarget: numOr(s.kcalTarget) || DEFAULTS.kcalTarget,
     waterGoal: numOr(s.waterGoal) || DEFAULTS.waterGoal,
-    startScreen: s.startScreen === 'portal' ? 'portal' : 'last'
+    startScreen: s.startScreen === 'portal' ? 'portal' : 'last',
+    goalP: numOr(s.goalP) || DEFAULTS.goalP,
+    goalV: numOr(s.goalV) || DEFAULTS.goalV,
+    goalC: numOr(s.goalC) || DEFAULTS.goalC,
+    goalG: numOr(s.goalG) || DEFAULTS.goalG,
+    step: s.step === 1 ? 1 : 0.5,
+    showKcal: s.showKcal === true
   };
-  if (Array.isArray(raw.templates)) st.templates = raw.templates.slice(0, 200).map(cleanFood).filter(Boolean);
+  if (Array.isArray(raw.templates)) {
+    st.templates = raw.templates.slice(0, 200).map(cleanFood).filter(Boolean);
+    if (raw.handVersion !== 1) migrateTemplates(st.templates);
+  }
+  if (isObj(raw.fridge)) st.fridge = cleanFridge(raw.fridge);
   if (isObj(raw.meta)) {
     if (isDate(raw.meta.createdAt)) st.meta.createdAt = raw.meta.createdAt;
     if (isDate(raw.meta.lastBackup)) st.meta.lastBackup = raw.meta.lastBackup;
@@ -1128,7 +1239,7 @@ const view = $('#view');
 let route = { tab: 'hoy', date: null };
 let installEvt = null;
 let shownToday = todayStr();
-const ui = { open: {}, folds: {}, depth: 0, month: null, sub: 'stats', histLimit: 15, scroll: {}, focus: null, nDate: null };
+const ui = { open: {}, folds: {}, depth: 0, month: null, sub: 'stats', histLimit: 15, scroll: {}, focus: null, nDate: null, foodSub: 'armador', plate: {}, locks: {} };
 let appMode = 'training';
 
 const chip = st => `<span class="chip st-${st}" data-chip>${STATUS[st].ic ? STATUS[st].ic + ' ' : ''}${STATUS[st].l}</span>`;
@@ -1158,18 +1269,20 @@ function lastWeight(date) {
 
 function logHTML(date) {
   const day = peek(date);
-  const protein = totals(date).protein;
+  const t = totals(date), goal = state.settings.goalP;
   return `<div class="grid2">
     <label class="field"><span>Peso corporal (${unit()})</span><input type="text" inputmode="decimal" autocomplete="off" data-log="weight" value="${day ? toDisp(day.weight) : ''}" placeholder="${toDisp(lastWeight(date))}"></label>
-    <div class="field"><span>Proteína del día (g)</span><div class="readout">${protein == null ? '—' : protein} <small>de ${esc(state.settings.proteinGoal)}</small></div></div>
+    <div class="field"><span>Proteína del día</span><div class="readout">${fmtN(t.p)} <small>de ${fmtN(goal)} palmas</small></div></div>
   </div>
-  <button type="button" class="link" data-act="go-food">Ir a Comida (${protein || 0} g) →</button>`;
+  <button type="button" class="link" data-act="go-food">Comida: ${fmtN(t.p)}/${fmtN(goal)} palmas · ${fmtL(t.water)} →</button>`;
 }
 
-const goalsHTML = () => `<div class="grid2">
+const numField = (key, label, value) => `<label class="field"><span>${label}</span><input type="text" inputmode="decimal" autocomplete="off" data-set="${key}" value="${value}"></label>`;
+const goalsGramHTML = () => `<div class="grid2">
   <label class="field"><span>Meta de proteína (g)</span><input type="text" autocomplete="off" maxlength="20" data-set="proteinGoal" value="${esc(state.settings.proteinGoal)}"></label>
   <label class="field"><span>Rango de calorías (kcal)</span><input type="text" autocomplete="off" maxlength="20" data-set="kcalRef" value="${esc(state.settings.kcalRef)}"></label>
 </div>`;
+const goalsHTML = () => `<div class="grid2">${numField('goalP', 'Meta de proteína (palmas)', state.settings.goalP)}${numField('waterGoal', 'Meta de agua (L)', state.settings.waterGoal / 1000)}</div>${state.settings.showKcal ? goalsGramHTML() : ''}`;
 
 const habitCount = date => HABITS.filter(([k]) => peek(date) && peek(date).habits[k]).length;
 
@@ -1525,50 +1638,126 @@ function vDay() {
 }
 
 /* =============== Comida: datos y cálculos =============== */
-const round1 = v => Math.round(v * 10) / 10;
-const fmtL = ml => `${Math.round(ml / 10) / 100} L`;
+const round2 = v => Math.round(v * 100) / 100;
+const fmtN = v => String(round2(v));
+const fmtL = ml => `${round2(ml / 1000)} L`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const goalRange = str => {
   const n = (String(str).replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1').match(/\d+(\.\d+)?/g) || []).map(Number);
   return n.length ? [n[0], n.length > 1 ? n[1] : n[0]] : [0, 0];
 };
+/* Estimaciones gruesas por porción, solo para «Mostrar kcal/gramos estimados». */
+const EST_PROTEIN = 24;
+const estKcal = x => x.p * 150 + x.v * 50 + x.c * 130 + x.g * 100;
 
-/* Único origen de la proteína: las comidas del día. Si no hay, el total manual que ya estuviera guardado. */
+const mealsSum = (meals, k) => meals.reduce((a, m) => a + (m[k] || 0), 0);
+/* Único origen de datos del día: platillos registrados + ajustes hechos con los botones +/-. */
 function totals(date) {
   const day = peek(date);
   const n = day && day.nutrition;
   const meals = n ? n.meals : [];
-  const sum = k => meals.reduce((a, m) => a + (m[k] || 0), 0);
+  const hand = (n && n.hand) || portions();
   const manual = day && day.protein != null ? day.protein : null;
-  return {
-    meals,
-    manual,
-    protein: meals.length ? round1(sum('protein')) : manual,
-    kcal: meals.length ? Math.round(sum('kcal')) : null,
-    water: n ? n.water : 0,
-    whole: !!(day && day.habits.food)
-  };
+  const t = { meals, water: n ? n.water : 0, whole: !!(day && day.habits.food) };
+  PORTIONS.forEach(k => { t[k] = Math.max(0, round2(mealsSum(meals, k) + hand[k])); });
+  const handUsed = PORTIONS.some(k => hand[k]);
+  const grams = meals.reduce((a, m) => a + (m.protein != null ? m.protein : m.p * EST_PROTEIN), 0) + hand.p * EST_PROTEIN;
+  t.protein = meals.length || handUsed ? Math.max(0, Math.round(grams)) : manual;
+  t.kcal = Math.max(0, Math.round(meals.reduce((a, m) => a + (m.kcal != null ? m.kcal : estKcal(m)), 0) + estKcal(hand)));
+  return t;
 }
+const hasPortions = t => PORTIONS.some(k => t[k] > 0);
 function met(date) {
-  const t = totals(date);
-  const min = goalRange(state.settings.proteinGoal)[0];
-  return { protein: min > 0 && t.protein != null && t.protein >= min, water: t.water >= state.settings.waterGoal, whole: t.whole };
+  const t = totals(date), s = state.settings;
+  const min = goalRange(s.proteinGoal)[0];
+  /* Los días guardados solo con gramos (versiones anteriores) conservan su cumplimiento. */
+  const byGrams = !hasPortions(t) && min > 0 && t.protein != null && t.protein >= min;
+  return { protein: t.p >= s.goalP || byGrams, veg: t.v >= s.goalV, water: t.water >= s.waterGoal, whole: t.whole };
 }
-const ensureNutrition = date => { const day = ensureDay(date); return day.nutrition || (day.nutrition = { meals: [], water: 0 }); };
-/* El hábito «Proteína diaria» de Entreno se marca solo cuando cambian las comidas. */
-function syncProteinHabit(date) {
+const ensureNutrition = date => {
   const day = ensureDay(date);
+  const n = day.nutrition || (day.nutrition = { meals: [], water: 0 });
+  if (!n.hand) n.hand = portions();
+  return n;
+};
+/* El hábito «Proteína diaria» de Entreno se marca solo cuando cambian las porciones. */
+function commitFood(date) {
+  const day = ensureDay(date), n = ensureNutrition(date);
+  PORTIONS.forEach(k => { n.hand[k] = Math.max(n.hand[k], -mealsSum(n.meals, k)) || 0; });
   if (met(date).protein) day.habits.protein = true; else delete day.habits.protein;
+  save();
+}
+function addHand(date, key, delta) {
+  const n = ensureNutrition(date);
+  n.hand[key] = round2(Math.max(-mealsSum(n.meals, key), n.hand[key] + delta));
+  commitFood(date);
 }
 
 const foodDate = () => route.tab === 'dia' ? route.date : ui.nDate || todayStr();
 const dayLabel = d => d === todayStr() ? 'Hoy' : d === addDays(todayStr(), -1) ? 'Ayer' : fmtDay(d);
 const blockName = id => MEAL_BLOCKS.find(b => b[0] === id)[1];
 const guessBlock = () => { const h = new Date().getHours(); return h < 11 ? 'desayuno' : h < 17 ? 'comida' : h < 22 ? 'cena' : 'snack'; };
-const foodMeta = x => `${x.protein == null ? '—' : x.protein} g proteína · ${x.kcal == null ? '—' : x.kcal} kcal aprox.`;
+
+function portionText(x) {
+  const parts = HAND.filter(h => x[h.k] > 0).map(h => {
+    const many = x[h.k] > 1;
+    const word = h.k === 'v' ? (many ? 'verduras' : 'verdura') : (many ? h.unit : h.one);
+    return `${fmtN(x[h.k])} ${word}`;
+  });
+  if (state.settings.showKcal) {
+    if (x.protein != null) parts.push(`${fmtN(x.protein)} g prot.`);
+    if (x.kcal != null) parts.push(`${fmtN(x.kcal)} kcal`);
+  }
+  return parts.join(' · ') || 'Sin porciones · edítalo para añadirlas';
+}
 
 const ICON_EDIT = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const ICON_TRASH = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+const ICON_LOCK = '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const ICON_UNLOCK = '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>';
 const itemButtons = (kind, name) => `<button type="button" class="icon-btn" data-act="${kind}-edit" aria-label="Editar ${esc(name)}">${ICON_EDIT}</button><button type="button" class="icon-btn" data-act="${kind}-del" aria-label="Eliminar ${esc(name)}">${ICON_TRASH}</button>`;
+
+/* ----- Puente con Gemini (sin API: solo portapapeles) ----- */
+async function copiarTexto(texto) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(texto);
+    ok = true;
+  } catch (e) {
+    const area = document.createElement('textarea');
+    area.value = texto;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, texto.length);
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    area.remove();
+  }
+  toast(ok ? 'Copiado listo para pegar en Gemini' : 'No se pudo copiar');
+  return ok;
+}
+
+const fridgeItems = cat => ING.filter(i => i.cat === cat).concat(state.fridge.custom.filter(i => i.cat === cat));
+const fridgeChecked = () => FRIDGE_CATS.map(([cat, label]) => ({ label, names: fridgeItems(cat).filter(i => state.fridge.on[i.id]).map(i => i.name) })).filter(g => g.names.length);
+
+function missingText() {
+  const t = totals(todayStr()), s = state.settings;
+  const left = h => fmtN(Math.max(0, s[h.goal] - t[h.k]));
+  const [lp, lv, lc, lg] = HAND.map(left);
+  const list = fridgeChecked().flatMap(g => g.names);
+  return `Hoy ya llevo: ${fmtN(t.p)} palmas de proteína, ${fmtN(t.v)} raciones de verdura/fruta, ${fmtN(t.c)} puños de carbos y ${fmtN(t.g)} pulgares de grasa (Agua: ${fmtN(t.water / 1000)} L).
+Me falta para cerrar el día: ${lp} palmas de proteína, ${lv} raciones de verdura/fruta, ${lc} puños de carbos y ${lg} pulgares de grasa.
+Tengo en mi refri: ${list.length ? list.join(', ') : 'nada marcado'}.
+Dame 2 o 3 opciones rápidas para completar lo que me falta usando solo comida entera (en sartén/olla sin teflón o freidora de aire tipo horno), indicando porciones de la mano y 2-4 pasos cortos.`;
+}
+function fridgeText() {
+  const groups = fridgeChecked();
+  const list = groups.length ? groups.map(g => `${g.label}: ${g.names.join(', ')}`).join('; ') : 'nada marcado';
+  return `Refri actualizado: ${list}. Olvida los ingredientes de días o semanas anteriores y usa solo esta lista para mis próximas sugerencias.`;
+}
+const copyLeftButton = () => '<button type="button" class="btn primary copy" data-act="copy-left">Copiar lo que me falta para IA</button>';
 
 /* ----- Comida · Hoy (o cualquier fecha) ----- */
 function meterHTML(label, value, unit, target, range, note) {
@@ -1584,9 +1773,20 @@ function meterHTML(label, value, unit, target, range, note) {
   </div>`;
 }
 
-const plateHTML = () => `<details class="card" ${fold('plate')}><summary>Guía rápida del plato</summary>
-  <p class="small mut">Para estimar comida casera sin báscula:</p>
-  <svg class="plate" viewBox="0 0 160 160" role="img" aria-label="Plato: mitad vegetales y frutas, un cuarto granos integrales, un cuarto proteína">
+function handRowHTML(h, value) {
+  const goal = state.settings[h.goal];
+  return `<div class="hand" data-hand="${h.k}">
+    <div class="hand-h"><b>${h.name}</b><span class="hand-v">${value >= goal ? '✓ ' : ''}${fmtN(value)}<small> / ${fmtN(goal)} ${h.unit}</small></span></div>
+    <div class="bar" role="img" aria-label="${h.name}: ${fmtN(value)} de ${fmtN(goal)} ${h.unit}"><i style="width:${Math.min(100, value / goal * 100).toFixed(1)}%"></i></div>
+    <div class="hand-f"><small>${h.note}</small>
+      <button type="button" class="step" data-act="hand" data-k="${h.k}" data-dir="-1" aria-label="Restar ${h.name}"${value > 0 ? '' : ' disabled'}>−</button>
+      <button type="button" class="step plus" data-act="hand" data-k="${h.k}" data-dir="1" aria-label="Sumar ${h.name}">+</button>
+    </div>
+  </div>`;
+}
+
+const plateHTML = () => `<details class="card" ${fold('plate')}><summary>Guía rápida del plato y la mano</summary>
+  <svg class="plate" viewBox="0 0 160 160" role="img" aria-label="Plato: mitad verdura y fruta, un cuarto proteína, un cuarto carbohidratos">
     <circle class="pl-rim" cx="80" cy="80" r="76"/>
     <path class="pl-veg" d="M80 10A70 70 0 0 0 80 150Z"/>
     <path class="pl-grain" d="M80 10A70 70 0 0 1 150 80H80Z"/>
@@ -1594,25 +1794,22 @@ const plateHTML = () => `<details class="card" ${fold('plate')}><summary>Guía r
     <text class="inv" x="45" y="88">½</text><text class="inv" x="109" y="55">¼</text><text x="109" y="119">¼</text>
   </svg>
   <ul class="plain">
-    <li><b>½ del plato:</b> vegetales y frutas.</li>
-    <li><b>¼:</b> granos integrales.</li>
-    <li><b>¼:</b> proteína saludable.</li>
-    <li>Grasas saludables, como aceite de oliva.</li>
-    <li>Para beber: agua o café sin azúcar.</li>
+    <li><b>1 palma</b> (sin dedos) = proteína: 2-3 huevos o un filete.</li>
+    <li><b>2 palmas de verdura o 1 mano de fruta</b> = 1 ración.</li>
+    <li><b>1 puño</b> = carbohidrato: arroz, frijol, avena o papa.</li>
+    <li><b>1 pulgar</b> = grasa saludable: aceite de oliva o aguacate.</li>
+    <li><b>Para beber:</b> agua o café sin azúcar.</li>
   </ul>
 </details>`;
 
 function vNDay() {
   const d = foodDate(), s = state.settings, t = totals(d);
-  const prot = goalRange(s.proteinGoal), cal = goalRange(s.kcalRef);
-  const protein = t.protein || 0;
-  const protNote = protein >= prot[0] && prot[0] ? `✓ Meta cumplida (${esc(s.proteinGoal)} g)` : `Faltan ${round1(prot[0] - protein)} g para la meta (${esc(s.proteinGoal)} g)`;
-  const waterNote = (t.water >= s.waterGoal ? '✓ Meta cumplida · ' : '') + `${round1(t.water / 250)} de ${round1(s.waterGoal / 250)} vasos de 250 ml`;
+  const water = (t.water >= s.waterGoal ? '✓ Meta cumplida · ' : '') + `${round2(t.water / 250)} de ${round2(s.waterGoal / 250)} vasos de 250 ml`;
   const log = MEAL_BLOCKS.map(([id, label]) => {
     const list = t.meals.filter(x => x.block === id);
-    const sum = round1(list.reduce((a, x) => a + (x.protein || 0), 0));
-    return `<div class="group-h"><b>${label}${list.length ? ` <small>· ${sum} g</small>` : ''}</b><button type="button" class="icon-btn" data-act="meal-new" data-block="${id}" aria-label="Agregar en ${label}">+</button></div>
-      ${list.map(x => `<div class="meal" data-id="${esc(x.id)}"><div class="grow"><b>${esc(x.name)}</b><small>${foodMeta(x)}</small>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>${itemButtons('meal', x.name)}</div>`).join('')}`;
+    if (!list.length) return '';
+    return `<div class="group-h"><b>${label}</b></div>
+      ${list.map(x => `<div class="meal" data-id="${esc(x.id)}"><div class="grow"><b>${esc(x.name)}</b><small>${portionText(x)}</small>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>${itemButtons('meal', x.name)}</div>`).join('')}`;
   }).join('');
   return `
   <div class="date-nav">
@@ -1620,22 +1817,23 @@ function vNDay() {
     <button type="button" class="date-btn" data-act="n-today"${d === todayStr() ? ' disabled' : ''}><b>${dayLabel(d)}</b><small>${fmtLong(d)} · ${d}</small></button>
     <button type="button" class="icon-btn" data-act="n-step" data-step="1" aria-label="Día siguiente">›</button>
   </div>
+  <section class="card">${HAND.map(h => handRowHTML(h, t[h.k])).join('')}</section>
+  ${s.showKcal ? `<section class="card"><h3>Estimado</h3><p class="small mut">~${t.protein || 0} g de proteína (meta ${esc(s.proteinGoal)} g) · ~${t.kcal} kcal (rango ${esc(s.kcalRef)})</p></section>` : ''}
   <section class="card">
-    ${meterHTML('Proteína', protein, 'g', s.proteinTarget, prot, protNote)}
-    ${meterHTML('Calorías aprox.', t.kcal || 0, 'kcal', s.kcalTarget, cal, `Rango de referencia: ${esc(s.kcalRef)} kcal`)}
-    ${meterHTML('Agua', t.water / 1000, 'L', s.waterGoal / 1000, [s.waterGoal / 1000, s.waterGoal / 1000], waterNote)}
+    ${meterHTML('Agua', round2(t.water / 1000), 'L', s.waterGoal / 1000, [s.waterGoal / 1000, s.waterGoal / 1000], water)}
     <div class="water">
       <button type="button" class="btn" data-act="water" data-delta="-250"${t.water ? '' : ' disabled'}>−250 ml</button>
       <button type="button" class="btn primary" data-act="water" data-delta="250">+250 ml</button>
     </div>
     <label class="toggle-row" data-scope="${d}"><span>Comida entera (sin ultraprocesados)</span><input type="checkbox" class="switch" data-habit="food"${t.whole ? ' checked' : ''}></label>
   </section>
+  <button type="button" class="btn casera" data-act="casera">Comida casera</button>
   <section class="card">
-    <h3><span>Registro del día</span></h3>
-    <button type="button" class="btn primary" data-act="meal-new">+ Agregar comida</button>
-    ${!t.meals.length && t.manual != null ? `<p class="small mut">Ya tenías anotados ${t.manual} g de proteína este día. Al agregar comidas, el total se calcula con ellas.</p>` : ''}
-    ${log}
+    <h3><span>Registrado este día</span></h3>
+    ${log || '<p class="small mut">Opcional: registra un platillo para verlo aquí por momento.</p>'}
+    <button type="button" class="btn" data-act="meal-new">+ Registrar platillo</button>
   </section>
+  ${d === todayStr() ? copyLeftButton() : ''}
   ${plateHTML()}
   <button type="button" class="btn ghost" data-act="go-train" data-date="${d}">Ver entreno de este día →</button>`;
 }
@@ -1644,11 +1842,10 @@ function vNDay() {
 function nCellHTML(d, week) {
   const m = met(d), t = todayStr();
   const trained = isActive(status(d));
-  const all = m.protein && m.water && m.whole;
+  const marks = `${m.protein ? 'P' : ''}${m.veg ? 'V' : ''}${m.water ? 'A' : ''}${m.whole ? 'C' : ''}`;
   const yn = v => v ? 'sí' : 'no';
-  const cls = `nday${all ? ' all' : ''}${d === t ? ' today' : ''}${d > t ? ' future' : ''}`;
-  const label = `${fmtLong(d)}: proteína ${yn(m.protein)}, agua ${yn(m.water)}, comida entera ${yn(m.whole)}, entreno ${yn(trained)}`;
-  const marks = `${m.protein ? 'P' : ''}${m.water ? 'A' : ''}${m.whole ? 'C' : ''}`;
+  const cls = `nday${marks.length === 4 ? ' all' : ''}${d === t ? ' today' : ''}${d > t ? ' future' : ''}`;
+  const label = `${fmtLong(d)}: proteína ${yn(m.protein)}, verdura y fruta ${yn(m.veg)}, agua ${yn(m.water)}, comida entera ${yn(m.whole)}, entreno ${yn(trained)}`;
   return `<button type="button" class="${cls}" data-act="open-day" data-date="${d}" aria-label="${label}">${week ? `<small>${WD[wdOf(d)].s}</small>` : ''}<b>${parseD(d).getDate()}</b><small class="marks">${marks}</small>${trained ? '<span class="trained"></span>' : ''}</button>`;
 }
 
@@ -1671,26 +1868,93 @@ function vNCal() {
       <button type="button" class="icon-btn" data-act="month" data-step="1" aria-label="Mes siguiente">›</button>
     </div>
     <div class="week">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span class="dow">${x}</span>`).join('')}${cells.join('')}</div>
-    <div class="legend nlegend"><span><b>P</b> proteína</span><span><b>A</b> agua</span><span><b>C</b> comida entera</span><span><i class="trained-key"></i> entrenaste</span><span>Día relleno: las tres metas</span></div>
+    <div class="legend nlegend"><span><b>P</b> proteína</span><span><b>V</b> verdura y fruta</span><span><b>A</b> agua</span><span><b>C</b> comida entera</span><span><i class="trained-key"></i> entrenaste</span><span>Día relleno: todo cumplido</span></div>
     ${m !== t.slice(0, 7) ? '<button type="button" class="link" data-act="month" data-step="0">Volver al mes actual</button>' : ''}
   </section>
-  <p class="small dim">Toca cualquier día para ver o completar su registro de comida.</p>`;
+  <p class="small dim">Toca cualquier día para ver o editar sus porciones.</p>`;
 }
 
-/* ----- Comida · Mis comidas base ----- */
-function vNFood() {
+/* ----- Comida · Comidas: Armador, Mi Refri y Base ----- */
+const SLOTS = [['prot', 'Proteína', 'p'], ['veg', 'Verdura/fruta', 'v'], ['carb', 'Carbo', 'c'], ['fat', 'Grasa', 'g']];
+const drawable = cat => fridgeItems(cat).filter(i => state.fridge.on[i.id] && i.draw !== false);
+function pickItem(cat, not) {
+  const list = drawable(cat);
+  const pool = list.length > 1 ? list.filter(i => i.id !== not) : list;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
+}
+/* Si algo se desmarcó en el refri, se reemplaza y se suelta el candado. */
+function fixPlate() {
+  SLOTS.forEach(([cat]) => {
+    if (drawable(cat).some(i => i.id === ui.plate[cat])) return;
+    ui.plate[cat] = pickItem(cat);
+    delete ui.locks[cat];
+  });
+}
+const plateItem = cat => fridgeItems(cat).find(i => i.id === ui.plate[cat]);
+
+const addingToHTML = () => foodDate() === todayStr() ? '' : `<p class="small mut">Se agrega a <b>${dayLabel(foodDate())}</b>. <button type="button" class="link" data-act="n-today">Cambiar a hoy</button></p>`;
+
+function vBuilder() {
+  fixPlate();
+  const slots = SLOTS.map(([cat, label]) => {
+    const item = plateItem(cat);
+    if (!item) return `<div class="slot"><div class="grow"><small>${label}</small><b class="mut">Nada marcado${cat === 'fat' ? ' (aceite, aguacate o crema de cacahuate)' : ''}</b></div><button type="button" class="btn swap" data-act="food-sub" data-v="refri">Ir a Mi Refri</button></div>`;
+    const locked = !!ui.locks[cat];
+    return `<div class="slot" data-slot="${cat}"><div class="grow"><small>${label}</small><b>${esc(cap(item.name))}</b></div>
+      <button type="button" class="icon-btn" data-act="plate-lock" data-cat="${cat}" aria-pressed="${locked}" aria-label="${locked ? 'Soltar' : 'Fijar'} ${label}">${locked ? ICON_LOCK : ICON_UNLOCK}</button>
+      <button type="button" class="btn swap" data-act="plate-swap" data-cat="${cat}"${locked ? ' disabled' : ''}>Cambiar</button></div>`;
+  }).join('');
+  const any = SLOTS.some(([cat]) => ui.plate[cat]);
+  return `
+  <section class="card">
+    <h3><span>Tu plato sugerido</span></h3>
+    ${slots}
+    <button type="button" class="btn" data-act="plate-shuffle"${any ? '' : ' disabled'}>Mezclar todo</button>
+  </section>
+  <section class="card">
+    <h3>Ya lo comí</h3>
+    <p class="small mut">Suma 1 porción por cada parte del plato. Toca el momento:</p>
+    ${addingToHTML()}
+    <div class="tpl-add">${MEAL_BLOCKS.map(([id, label]) => `<button type="button" data-act="plate-eat" data-block="${id}"${any ? '' : ' disabled'}>${label}</button>`).join('')}</div>
+  </section>
+  ${copyLeftButton()}`;
+}
+
+function vFridge() {
+  const count = Object.keys(state.fridge.on).length;
+  return `
+  <section class="card">
+    <h3><span>Mi Refri · esta semana</span><span>${count} marcados</span></h3>
+    <p class="small mut">Toca para marcar lo que tienes.</p>
+    <div class="pair"><button type="button" class="btn" data-act="fridge-basics">Cargar básicos</button><button type="button" class="btn ghost" data-act="fridge-clear">Limpiar refri</button></div>
+  </section>
+  ${FRIDGE_CATS.map(([cat, label]) => `<section class="card">
+    <h3>${label}</h3>
+    <div class="chips">${fridgeItems(cat).map(i => `<span class="ing-wrap"><button type="button" class="ing" data-act="fridge-toggle" data-id="${esc(i.id)}" aria-pressed="${!!state.fridge.on[i.id]}">${esc(cap(i.name))}</button>${i.id.startsWith('own-') ? `<button type="button" class="ing-x" data-act="fridge-del" data-id="${esc(i.id)}" aria-label="Eliminar ${esc(i.name)}">×</button>` : ''}</span>`).join('')}</div>
+    <form class="add-ing" data-cat="${cat}"><input type="text" maxlength="60" autocomplete="off" placeholder="Otro ingrediente" aria-label="Agregar en ${label}"><button type="submit" class="btn">Agregar</button></form>
+  </section>`).join('')}
+  <button type="button" class="btn primary copy" data-act="copy-fridge">Copiar refri actualizado para IA</button>`;
+}
+
+function vBase() {
   const d = foodDate();
   return `
   <section class="card">
-    <h3>Mis comidas base · 1 toque</h3>
-    <p class="small mut">Toca el momento del día para sumarla a <b>${dayLabel(d)}</b> (${fmtShort(d)}). Los valores son aproximados y puedes editarlos.</p>
+    <h3>Mis comidas fijas · 1 toque</h3>
+    <p class="small mut">Toca el momento para sumarla a <b>${dayLabel(d)}</b> (${fmtShort(d)}).</p>
     ${d !== todayStr() ? '<button type="button" class="link" data-act="n-today">Cambiar a hoy</button>' : ''}
     <button type="button" class="btn" data-act="tpl-new">+ Nueva comida base</button>
   </section>
   ${state.templates.map(x => `<section class="card tpl" data-id="${esc(x.id)}">
-    <div class="row"><div class="grow"><b>${esc(x.name)}</b><small>${foodMeta(x)}</small>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>${itemButtons('tpl', x.name)}</div>
+    <div class="row"><div class="grow"><b>${esc(x.name)}</b><small>${portionText(x)}</small>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>${itemButtons('tpl', x.name)}</div>
     <div class="tpl-add">${MEAL_BLOCKS.map(([id, label]) => `<button type="button" data-act="tpl-add" data-block="${id}" aria-label="Agregar ${esc(x.name)} en ${label}">${label}</button>`).join('')}</div>
   </section>`).join('') || '<p class="small mut">No tienes comidas base. Crea la primera.</p>'}`;
+}
+
+function vComidas() {
+  const tabs = [['armador', 'Armador'], ['refri', 'Mi Refri'], ['base', 'Base']];
+  return `<div class="choice subtabs" role="group" aria-label="Sección de comidas">${tabs.map(([id, label]) => `<button type="button" data-act="food-sub" data-v="${id}" aria-pressed="${ui.foodSub === id}">${label}</button>`).join('')}</div>
+  ${ui.foodSub === 'refri' ? vFridge() : ui.foodSub === 'base' ? vBase() : vBuilder()}`;
 }
 
 /* ----- Comida · Progreso ----- */
@@ -1704,43 +1968,69 @@ function wholeStreak() {
   return n;
 }
 
-function proteinChartHTML() {
-  const days = lastDays(14), vals = days.map(d => totals(d).protein || 0);
-  if (!vals.some(v => v > 0)) return '<p class="small mut">Registra comidas para ver tu proteína de los últimos 14 días.</p>';
-  const [lo, hi] = goalRange(state.settings.proteinGoal);
-  const W = 340, H = 160, L = 28, R = 4, T = 10, B = 20, BW = 15;
-  const max = Math.ceil(Math.max(hi, ...vals) * 1.1 / 25) * 25;
+function barsSVG(values, max, ticks, tipText, label, extra) {
+  const days = lastDays(14);
+  const W = 340, H = 150, L = 28, R = 4, T = 10, B = 20, BW = 15;
   const y = v => T + (1 - v / max) * (H - T - B);
   const band = (W - L - R) / days.length;
   const bars = days.map((d, i) => {
-    const x = L + band * i + (band - BW) / 2, top = y(vals[i]), h = H - B - top;
+    const x = L + band * i + (band - BW) / 2, top = y(values[i]), h = H - B - top;
     const r = Math.min(4, h);
     const bar = h > 0 ? `<path class="c-bar" d="M${x} ${H - B}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + BW - r}Q${x + BW} ${top} ${x + BW} ${top + r}V${H - B}Z"/>` : '';
     const tick = i % 2 ? `<text x="${x + BW / 2}" y="${H - 6}" text-anchor="middle">${parseD(d).getDate()}</text>` : '';
-    return bar + tick + `<rect x="${L + band * i}" y="0" width="${band}" height="${H}" fill="transparent" data-act="tip" data-tip="${fmtDay(d)}: ${vals[i]} g"/>`;
+    return bar + tick + `<rect x="${L + band * i}" y="0" width="${band}" height="${H}" fill="transparent" data-act="tip" data-tip="${tipText(d, i)}"/>`;
   }).join('');
-  const grid = [0, max].map(v => `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Proteína diaria de los últimos 14 días">
-    <rect class="c-goal" x="${L}" y="${y(hi)}" width="${W - L - R}" height="${Math.max(2, y(lo) - y(hi))}"/>${grid}${bars}
-  </svg>
-  <p class="small dim">Franja sombreada: meta de ${esc(state.settings.proteinGoal)} g.</p>
-  <p class="tip" data-readout>Toca una barra para ver el detalle.</p>
-  <details ${fold('pdata')}><summary>Ver datos</summary><table><tr><th>Día</th><th>Proteína</th></tr>${days.slice().reverse().map((d, i) => `<tr><td>${fmtDay(d)}</td><td>${vals[vals.length - 1 - i]} g</td></tr>`).join('')}</table></details>`;
+  const grid = ticks.map(v => `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${extra ? extra(y, L, W - L - R) : ''}${grid}${bars}</svg>`;
 }
 
+function complianceChartHTML() {
+  const days = lastDays(14);
+  const data = days.map(d => { const m = met(d); return [m.protein, m.veg, m.water, m.whole]; });
+  const counts = data.map(a => a.filter(Boolean).length);
+  if (!counts.some(Boolean)) return '<p class="small mut">Cuando cumplas alguna meta del día aparecerá aquí.</p>';
+  const yn = v => v ? '✓' : '✗';
+  const detail = i => `proteína ${yn(data[i][0])}, verdura ${yn(data[i][1])}, agua ${yn(data[i][2])}, comida entera ${yn(data[i][3])}`;
+  return `${barsSVG(counts, 4, [0, 1, 2, 3, 4], (d, i) => `${fmtDay(d)}: ${counts[i]} de 4 · ${detail(i)}`, 'Metas cumplidas por día, últimos 14 días')}
+  <p class="small dim">Metas cumplidas cada día (de 4): proteína, verdura y fruta, agua y comida entera.</p>
+  <p class="tip" data-readout>Toca una barra para ver el detalle.</p>
+  <details ${fold('cdata')}><summary>Ver datos</summary><table><tr><th>Día</th><th>Metas cumplidas</th></tr>${days.map((d, i) => `<tr><td>${fmtDay(d)}</td><td>${counts[i]} de 4</td></tr>`).reverse().join('')}</table></details>`;
+}
+
+function proteinChartHTML() {
+  const days = lastDays(14), values = days.map(d => totals(d).protein || 0);
+  if (!values.some(v => v > 0)) return '<p class="small mut">Registra porciones para ver la proteína estimada.</p>';
+  const [lo, hi] = goalRange(state.settings.proteinGoal);
+  const max = Math.ceil(Math.max(hi, ...values) * 1.1 / 25) * 25;
+  const band = (y, x, w) => `<rect class="c-goal" x="${x}" y="${y(hi)}" width="${w}" height="${Math.max(2, y(lo) - y(hi))}"/>`;
+  return `${barsSVG(values, max, [0, max], (d, i) => `${fmtDay(d)}: ~${values[i]} g`, 'Proteína estimada, últimos 14 días', band)}
+  <p class="small dim">Franja sombreada: meta de ${esc(state.settings.proteinGoal)} g. Valores estimados.</p>
+  <p class="tip" data-readout>Toca una barra para ver el detalle.</p>`;
+}
+const chartsHTML = () => `<h3>Cumplimiento · últimos 14 días</h3>${complianceChartHTML()}`;
+
 function vNProg() {
+  const s = state.settings;
   const week = lastDays(7).map(totals);
-  const prot = avg(week.map(x => x.protein).filter(v => v != null));
+  const logged = week.filter(hasPortions);
+  const mean = k => { const v = avg(logged.map(x => x[k])); return v == null ? '—' : Math.round(v * 10) / 10; };
   const water = avg(week.map(x => x.water).filter(v => v > 0));
+  const grams = avg(week.map(x => x.protein).filter(v => v != null));
+  const kcal = avg(logged.map(x => x.kcal));
   const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
   return `
   <div class="stats three">
-    ${stat(prot == null ? '—' : Math.round(prot), 'Proteína (g/día)')}
-    ${stat(water == null ? '—' : Math.round(water / 100) / 10, 'Agua (L/día)')}
+    ${stat(mean('p'), 'Palmas de proteína / día')}
+    ${stat(mean('v'), 'Raciones verdura y fruta / día')}
+    ${stat(mean('c'), 'Puños de carbos / día')}
+    ${stat(water == null ? '—' : Math.round(water / 100) / 10, 'Agua (L / día)')}
+    ${stat(`${week.filter(x => x.whole).length}/7`, 'Días con comida entera')}
     ${stat(wholeStreak(), 'Racha comida entera (días)')}
+    ${s.showKcal ? stat(grams == null ? '—' : Math.round(grams), 'g proteína / día (est.)') + stat(kcal == null ? '—' : Math.round(kcal), 'kcal / día (est.)') : ''}
   </div>
   <p class="small dim">Promedios de los últimos 7 días, contando solo los días con registro.</p>
-  <section class="card" data-chart data-nchart><h3>Proteína · últimos 14 días</h3>${proteinChartHTML()}</section>
+  <section class="card" data-chart data-nchart>${chartsHTML()}</section>
+  ${s.showKcal ? `<section class="card" data-chart><h3>Proteína estimada · 14 días</h3>${proteinChartHTML()}</section>` : ''}
   <section class="card"><h3>Metas</h3>${goalsAllHTML()}</section>
   <section class="card"><h3>Inicio</h3>${startHTML()}</section>
   ${backupHTML()}
@@ -1750,10 +2040,11 @@ function vNProg() {
 /* ----- Ajustes compartidos por los dos modos ----- */
 function goalsAllHTML() {
   const s = state.settings;
-  const num = (key, label, value, mode) => `<label class="field"><span>${label}</span><input type="text" inputmode="${mode}" autocomplete="off" data-set="${key}" value="${value}"></label>`;
-  return `${goalsHTML()}
-  <div class="grid2">${num('proteinTarget', 'Proteína de referencia (g)', s.proteinTarget, 'numeric')}${num('kcalTarget', 'Calorías de referencia (kcal)', s.kcalTarget, 'numeric')}</div>
-  ${num('waterGoal', 'Meta de agua (L)', s.waterGoal / 1000, 'decimal')}`;
+  return `<div class="grid2">${HAND.map(h => numField(h.goal, `${h.name} (${h.unit})`, s[h.goal])).join('')}</div>
+  ${numField('waterGoal', 'Meta de agua (L)', s.waterGoal / 1000)}
+  <label class="field"><span>Paso de los botones +/−</span><select data-set="step"><option value="0.5"${s.step === 0.5 ? ' selected' : ''}>De 0.5 en 0.5</option><option value="1"${s.step === 1 ? ' selected' : ''}>De 1 en 1</option></select></label>
+  <label class="check"><input type="checkbox" data-set="showKcal"${s.showKcal ? ' checked' : ''}><span>Mostrar kcal/gramos estimados</span></label>
+  ${s.showKcal ? `${goalsGramHTML()}<div class="grid2">${numField('proteinTarget', 'Proteína de referencia (g)', s.proteinTarget)}${numField('kcalTarget', 'Calorías de referencia (kcal)', s.kcalTarget)}</div>` : ''}`;
 }
 const startHTML = () => `<label class="field"><span>Pantalla al abrir la app</span><select data-set="startScreen">
   <option value="last"${state.settings.startScreen === 'last' ? ' selected' : ''}>Último modo usado</option>
@@ -1765,44 +2056,81 @@ const backupHTML = () => `<section class="card" id="backup">
   ${backupStale() ? '<p class="small warn">Han pasado más de 7 días sin exportar. Conviene guardar un respaldo.</p>' : ''}
   <button type="button" class="btn" data-act="export">Exportar respaldo (JSON)</button>
   <button type="button" class="btn" data-act="import">Importar respaldo (JSON)</button>
-  <p class="small dim">Incluye entrenos, comidas, metas y comidas base. Tus datos viven solo en este teléfono: si borras los datos de Chrome, se pierden.</p>
+  <p class="small dim">Incluye entrenos, porciones, metas, Mi Refri y comidas base. Tus datos viven solo en este teléfono: si borras los datos de Chrome, se pierden.</p>
 </section>`;
 
-/* ----- Formulario de comida y de comida base ----- */
+/* ----- Formulario: platillo, comida base y comida casera ----- */
 let sheetCtx = null;
+const CASERA = { chica: [1, 1, 1, 1], mediana: [1, 1, 1.5, 1], grande: [2, 1.5, 2, 1] };
+/* Cada casilla suma media porción a la suya. */
+function caseraPortions(size, good, veg) {
+  const [p, v, c, g] = CASERA[size];
+  return portions(p + (good ? 0.5 : 0), v + (veg ? 0.5 : 0), c, g);
+}
 const paintSheetBlocks = () => $$('#mealBlocks button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.block === sheetCtx.block)));
+function paintSheetHand() {
+  $('#sheetHand').innerHTML = HAND.map(h => `<div class="stepline"><span>${h.name}<small>${h.unit}</small></span>
+    <button type="button" class="step" data-sk="${h.k}" data-dir="-1" aria-label="Restar ${h.name}">−</button>
+    <b data-val="${h.k}">${fmtN(sheetCtx.hand[h.k])}</b>
+    <button type="button" class="step plus" data-sk="${h.k}" data-dir="1" aria-label="Sumar ${h.name}">+</button></div>`).join('');
+}
+function paintCasera() {
+  $$('#sizeChoice button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === sheetCtx.size)));
+  sheetCtx.hand = caseraPortions(sheetCtx.size, sheetCtx.good, sheetCtx.veg);
+  paintSheetHand();
+}
 function openSheet(ctx) {
   sheetCtx = ctx;
   const f = $('#mealForm').elements, x = ctx.item;
-  $('#sheetTitle').textContent = ctx.kind === 'tpl' ? (x ? 'Editar comida base' : 'Nueva comida base') : (x ? 'Editar comida' : 'Agregar comida');
+  $('#sheetTitle').textContent = ctx.kind === 'casera' ? 'Comida casera' : ctx.kind === 'tpl' ? (x ? 'Editar comida base' : 'Nueva comida base') : (x ? 'Editar platillo' : 'Registrar platillo');
+  $$('#mealForm [data-only]').forEach(el => {
+    const only = el.dataset.only;
+    el.hidden = only === 'grams' ? !(state.settings.showKcal && ctx.kind !== 'casera') : !only.split(' ').includes(ctx.kind);
+  });
   f.mname.value = x ? x.name : '';
+  f.mname.placeholder = ctx.kind === 'meal' ? 'Opcional' : '';
   f.mprotein.value = x && x.protein != null ? x.protein : '';
   f.mkcal.value = x && x.kcal != null ? x.kcal : '';
   f.mnote.value = x ? x.note : '';
+  f.mgood.checked = false;
+  f.mveg.checked = false;
   [f.mname, f.mprotein, f.mkcal].forEach(i => i.classList.remove('bad'));
-  $('#mealBlocks').hidden = ctx.kind === 'tpl';
   paintSheetBlocks();
+  if (ctx.kind === 'casera') paintCasera();
+  else {
+    ctx.hand = x ? portions(x.p, x.v, x.c, x.g) : portions();
+    paintSheetHand();
+  }
   $('#sheet').showModal();
 }
 function saveSheet() {
   const f = $('#mealForm').elements;
-  const name = f.mname.value.trim(), protein = parseNum(f.mprotein.value), kcal = parseNum(f.mkcal.value);
-  f.mname.classList.toggle('bad', !name);
-  f.mprotein.classList.toggle('bad', protein === undefined);
-  f.mkcal.classList.toggle('bad', kcal === undefined);
-  if (!name || protein === undefined || kcal === undefined) { toast(name ? 'Revisa los números' : 'Escribe un nombre'); return; }
-  const data = { name: name.slice(0, 120), protein, kcal, note: f.mnote.value.trim().slice(0, 300) };
-  const id = sheetCtx.item && sheetCtx.item.id;
-  if (sheetCtx.kind === 'tpl') {
+  const { kind, item, block } = sheetCtx;
+  let data;
+  if (kind === 'casera') {
+    const note = [sheetCtx.good ? 'buena proteína' : '', sheetCtx.veg ? 'con verdura' : ''].filter(Boolean).join(', ');
+    data = Object.assign({ name: `Comida casera · ${cap(sheetCtx.size)}`, protein: null, kcal: null, note }, sheetCtx.hand);
+  } else {
+    const name = f.mname.value.trim() || (kind === 'meal' ? 'Platillo' : '');
+    let protein = item ? item.protein : null, kcal = item ? item.kcal : null;
+    if (state.settings.showKcal) { protein = parseNum(f.mprotein.value); kcal = parseNum(f.mkcal.value); }
+    f.mname.classList.toggle('bad', !name);
+    f.mprotein.classList.toggle('bad', protein === undefined);
+    f.mkcal.classList.toggle('bad', kcal === undefined);
+    if (!name || protein === undefined || kcal === undefined) { toast(name ? 'Revisa los números' : 'Escribe un nombre'); return; }
+    data = Object.assign({ name: name.slice(0, 120), protein, kcal, note: f.mnote.value.trim().slice(0, 300) }, sheetCtx.hand);
+  }
+  const id = item && item.id;
+  if (kind === 'tpl') {
     const found = state.templates.find(x => x.id === id);
     if (found) Object.assign(found, data); else state.templates.push(Object.assign({ id: newId() }, data));
+    save();
   } else {
     const n = ensureNutrition(sheetCtx.date);
     const found = n.meals.find(x => x.id === id);
-    if (found) Object.assign(found, data, { block: sheetCtx.block }); else n.meals.push(Object.assign({ id: newId(), block: sheetCtx.block }, data));
-    syncProteinHabit(sheetCtx.date);
+    if (found) Object.assign(found, data, { block }); else n.meals.push(Object.assign({ id: newId(), block }, data));
+    commitFood(sheetCtx.date);
   }
-  save();
   $('#sheet').close();
   rerender();
   toast('Guardado');
@@ -1854,9 +2182,9 @@ function openPortal() {
   const dlg = $('#portal');
   if (dlg.open) return;
   const t = todayStr(), phases = phasesOf(t), day = peek(t), food = totals(t);
-  const pending = phases.filter(b => !blockDone(day, b));
+  const pending = phases.filter(b => !blockDone(day, b)), goals = state.settings;
   $('[data-portal="training"]').innerHTML = `<b>ENTRENO</b><strong>${WD[wdOf(t)].type}</strong><span>${phases.length - pending.length} de ${phases.length} bloques hechos</span><small>${pending.length ? 'Pendiente: ' + pending.map(b => BLOCKS[b].name).join(' · ') : 'Todo hecho ✓'}</small>`;
-  $('[data-portal="nutrition"]').innerHTML = `<b>COMIDA</b><strong>${food.protein || 0} g de proteína</strong><span>${fmtL(food.water)} de agua</span><small>Meta: ${esc(state.settings.proteinGoal)} g · ${fmtL(state.settings.waterGoal)}</small>`;
+  $('[data-portal="nutrition"]').innerHTML = `<b>COMIDA</b><strong>${fmtN(food.p)}/${fmtN(goals.goalP)} palmas de proteína</strong><span>${fmtL(food.water)} de agua</span><small>Verdura y fruta: ${fmtN(food.v)}/${fmtN(goals.goalV)} · Meta de agua: ${fmtL(goals.waterGoal)}</small>`;
   dlg.showModal();
   setThemeColor(THEME.training);
 }
@@ -1865,7 +2193,7 @@ function openPortal() {
 const TITLES = { hoy: 'Hoy', calendario: 'Calendario', rutina: 'Rutina', comidas: 'Comidas', progreso: 'Progreso', dia: 'Día' };
 const VIEWS = {
   training: { hoy: vHoy, calendario: vCal, rutina: vRut, progreso: vProg, dia: vDay },
-  nutrition: { hoy: vNDay, calendario: vNCal, comidas: vNFood, progreso: vNProg, dia: vNDay }
+  nutrition: { hoy: vNDay, calendario: vNCal, comidas: vComidas, progreso: vNProg, dia: vNDay }
 };
 
 function parseRoute() {
@@ -1961,7 +2289,9 @@ const ACT = {
     save();
     rerender();
   },
-  'meal-new': el => openSheet({ kind: 'meal', date: foodDate(), block: el.dataset.block || guessBlock() }),
+  hand: el => { addHand(foodDate(), el.dataset.k, Number(el.dataset.dir) * state.settings.step); rerender(); },
+  casera: () => openSheet({ kind: 'casera', date: foodDate(), block: guessBlock(), size: 'mediana', good: false, veg: false }),
+  'meal-new': () => openSheet({ kind: 'meal', date: foodDate(), block: guessBlock() }),
   'meal-edit': el => {
     const date = foodDate(), id = el.closest('[data-id]').dataset.id;
     const item = totals(date).meals.find(x => x.id === id);
@@ -1972,8 +2302,7 @@ const ACT = {
     const item = n.meals.find(x => x.id === id);
     if (!item || !confirm(`¿Eliminar «${item.name}» de este día?`)) return;
     n.meals = n.meals.filter(x => x !== item);
-    syncProteinHabit(date);
-    save();
+    commitFood(date);
     rerender();
   },
   'tpl-new': () => openSheet({ kind: 'tpl', block: 'comida' }),
@@ -1992,11 +2321,55 @@ const ACT = {
     const item = state.templates.find(x => x.id === el.closest('[data-id]').dataset.id);
     if (!item) return;
     const date = foodDate(), block = el.dataset.block;
-    ensureNutrition(date).meals.push({ id: newId(), block, name: item.name, protein: item.protein, kcal: item.kcal, note: item.note });
-    syncProteinHabit(date);
-    save();
+    ensureNutrition(date).meals.push(Object.assign({ id: newId(), block, name: item.name, protein: item.protein, kcal: item.kcal, note: item.note }, portions(item.p, item.v, item.c, item.g)));
+    commitFood(date);
     toast(`Agregado a ${blockName(block)} · ${dayLabel(date)}`);
   },
+  'food-sub': el => { ui.foodSub = el.dataset.v; paintView(); window.scrollTo(0, 0); },
+  'plate-lock': el => { const cat = el.dataset.cat; ui.locks[cat] = !ui.locks[cat]; rerender(); },
+  'plate-swap': el => { const cat = el.dataset.cat; ui.plate[cat] = pickItem(cat, ui.plate[cat]); rerender(); },
+  'plate-shuffle': () => {
+    SLOTS.forEach(([cat]) => { if (!ui.locks[cat]) ui.plate[cat] = pickItem(cat, ui.plate[cat]); });
+    rerender();
+  },
+  'plate-eat': el => {
+    const used = SLOTS.filter(([cat]) => plateItem(cat));
+    if (!used.length) return;
+    const date = foodDate(), block = el.dataset.block, amounts = portions();
+    used.forEach(([, , key]) => { amounts[key] = 1; });
+    const name = cap(used.map(([cat]) => plateItem(cat).name).join(' + '));
+    ensureNutrition(date).meals.push(Object.assign({ id: newId(), block, name, protein: null, kcal: null, note: '' }, amounts));
+    commitFood(date);
+    toast(`Guardado en ${blockName(block)} · ${dayLabel(date)}`);
+  },
+  'fridge-toggle': el => {
+    const id = el.dataset.id;
+    if (state.fridge.on[id]) delete state.fridge.on[id]; else state.fridge.on[id] = true;
+    save();
+    rerender();
+  },
+  'fridge-del': el => {
+    const item = state.fridge.custom.find(x => x.id === el.dataset.id);
+    if (!item || !confirm(`¿Eliminar «${item.name}» de tu lista?`)) return;
+    state.fridge.custom = state.fridge.custom.filter(x => x !== item);
+    delete state.fridge.on[item.id];
+    save();
+    rerender();
+  },
+  'fridge-basics': () => {
+    BASIC_IDS.forEach(id => { state.fridge.on[id] = true; });
+    save();
+    rerender();
+    toast('Básicos marcados');
+  },
+  'fridge-clear': () => {
+    if (!Object.keys(state.fridge.on).length || !confirm('¿Desmarcar todo el refri?')) return;
+    state.fridge.on = {};
+    save();
+    rerender();
+  },
+  'copy-left': () => { copiarTexto(missingText()); },
+  'copy-fridge': () => { copiarTexto(fridgeText()); },
   'day-step': el => location.replace('#dia/' + addDays(route.date, Number(el.dataset.step))),
   'goto-phase': el => {
     const sec = $(`.phase[data-phase="${el.dataset.block}"]`, view);
@@ -2091,13 +2464,15 @@ const ACT = {
   export: exportData,
   import: () => $('#importFile').click(),
   reset: () => {
-    if (!confirm('¿Reiniciar todos los datos? Se borran entrenos, comidas, comidas base, pesos, hábitos y ajustes.')) return;
+    if (!confirm('¿Reiniciar todos los datos? Se borran entrenos, comidas, comidas base, Mi Refri, pesos, hábitos y ajustes.')) return;
     if (!confirm('Última confirmación: esto no se puede deshacer. ¿Borrar todo?')) return;
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':corrupto'); } catch (e) { /* bloqueado */ }
     state = freshState();
     save();
     ui.open = {};
     ui.nDate = null;
+    ui.plate = {};
+    ui.locks = {};
     closeTimer();
     rerender();
     toast('Datos reiniciados');
@@ -2128,8 +2503,11 @@ function exportData() {
   toast('Respaldo descargado');
 }
 
-/* Un respaldo antiguo (solo entrenamiento) no debe borrar lo registrado en Comida. */
-function keepNutrition(next) {
+/* Un respaldo anterior no debe borrar lo que no trae (porciones, refri o toda la Comida). */
+function keepNewData(next, trainingOnly) {
+  ['goalP', 'goalV', 'goalC', 'goalG', 'step', 'showKcal'].forEach(k => { next.settings[k] = state.settings[k]; });
+  next.fridge = state.fridge;
+  if (!trainingOnly) return;
   next.templates = state.templates;
   ['proteinTarget', 'kcalTarget', 'waterGoal', 'startScreen'].forEach(k => { next.settings[k] = state.settings[k]; });
   for (const [date, day] of Object.entries(state.days)) {
@@ -2147,14 +2525,18 @@ async function importData(file) {
     const raw = JSON.parse(await file.text());
     const next = cleanState(raw);
     const n = Object.keys(next.days).length;
-    const trainingOnly = !Array.isArray(raw.templates);
-    if (!confirm(trainingOnly
-      ? `Respaldo solo de entrenamiento (${n} días). Reemplazará tus entrenos y conservará tus comidas actuales. ¿Continuar?`
-      : `El respaldo tiene ${n} días registrados. Reemplazará los datos actuales. ¿Continuar?`)) return;
-    if (trainingOnly) keepNutrition(next);
+    const older = raw.handVersion !== 1;
+    const trainingOnly = older && !Array.isArray(raw.templates);
+    const question = trainingOnly ? `Respaldo solo de entrenamiento (${n} días). Reemplazará tus entrenos y conservará tu Comida actual. ¿Continuar?`
+      : older ? `Respaldo anterior al método de la mano (${n} días). Se conservan tu refri y tus metas de porciones. ¿Continuar?`
+      : `El respaldo tiene ${n} días registrados. Reemplazará los datos actuales. ¿Continuar?`;
+    if (!confirm(question)) return;
+    if (older) keepNewData(next, trainingOnly);
     state = next;
     save();
     ui.open = {};
+    ui.plate = {};
+    ui.locks = {};
     rerender();
     toast('Respaldo importado');
   } catch (e) {
@@ -2172,7 +2554,7 @@ function parseNum(str) {
 
 function onInput(e) {
   const el = e.target, ds = el.dataset;
-  if (el.type === 'checkbox' || el.tagName === 'SELECT') return;
+  if (el.type === 'checkbox' || el.tagName === 'SELECT' || el.closest('.add-ing')) return;
   if (ds.day === 'note') { ensureDay(route.date).note = el.value; save(); return; }
   if (ds.c === 'note') { ensureCardio(ensureDay(route.date)).note = el.value; save(); return; }
   if (ds.set === 'proteinGoal' || ds.set === 'kcalRef') { state.settings[ds.set] = el.value.trim() || DEFAULTS[ds.set]; save(); return; }
@@ -2188,7 +2570,7 @@ function onInput(e) {
     ensureCardio(ensureDay(route.date))[ds.c] = v;
   } else if (ds.log === 'weight') {
     ensureDay(el.closest('[data-scope]').dataset.scope).weight = v === null || v === 0 ? null : fromDisp(v);
-  } else if (ds.set === 'proteinTarget' || ds.set === 'kcalTarget') {
+  } else if (['proteinTarget', 'kcalTarget', 'goalP', 'goalV', 'goalC', 'goalG'].includes(ds.set)) {
     if (v) state.settings[ds.set] = v;
   } else if (ds.set === 'waterGoal') {
     if (v) state.settings.waterGoal = Math.round(v * 1000);
@@ -2227,19 +2609,27 @@ function onChange(e) {
     state.settings.unit = el.value === 'lb' ? 'lb' : 'kg';
     save();
     rerender();
-  } else if (ds.set === 'proteinGoal' || ds.set === 'kcalRef') {
+  } else if (['proteinGoal', 'kcalRef', 'goalP'].includes(ds.set)) {
     el.value = state.settings[ds.set];
     $$('[data-habit]', view).forEach(c => {
       const h = HABITS.find(x => x[0] === c.dataset.habit);
       if (c.nextElementSibling) c.nextElementSibling.textContent = h[1](state.settings);
     });
+  } else if (ds.set === 'step') {
+    state.settings.step = el.value === '1' ? 1 : 0.5;
+    save();
+  } else if (ds.set === 'showKcal') {
+    state.settings.showKcal = el.checked;
+    save();
+    rerender();
+    return;
   } else if (ds.set === 'startScreen') {
     state.settings.startScreen = el.value === 'portal' ? 'portal' : 'last';
     save();
   }
   /* Actualiza la gráfica de Comida sin redibujar los campos. */
   const chart = $('[data-nchart]', view);
-  if (chart && ds.set) chart.innerHTML = '<h3>Proteína · últimos 14 días</h3>' + proteinChartHTML();
+  if (chart && ds.set) chart.innerHTML = chartsHTML();
 }
 
 /* =============== Eventos =============== */
@@ -2315,9 +2705,40 @@ $('#portal').addEventListener('close', () => setThemeColor(THEME[appMode]));
 $('#mealForm').addEventListener('submit', e => { e.preventDefault(); saveSheet(); });
 $('#sheet').addEventListener('click', e => {
   const block = e.target.closest('#mealBlocks [data-block]');
+  const size = e.target.closest('#sizeChoice [data-size]');
+  const stepper = e.target.closest('[data-sk]');
   if (block) { sheetCtx.block = block.dataset.block; paintSheetBlocks(); }
-  else if (e.target.closest('[data-sheet="cancel"]')) $('#sheet').close();
+  else if (size) { sheetCtx.size = size.dataset.size; paintCasera(); }
+  else if (stepper) {
+    const k = stepper.dataset.sk;
+    sheetCtx.hand[k] = Math.max(0, round2(sheetCtx.hand[k] + Number(stepper.dataset.dir) * state.settings.step));
+    $(`#sheetHand [data-val="${k}"]`).textContent = fmtN(sheetCtx.hand[k]);
+  } else if (e.target.closest('[data-sheet="cancel"]')) $('#sheet').close();
 });
+$('#mealForm').addEventListener('change', e => {
+  if (sheetCtx.kind !== 'casera' || (e.target.name !== 'mgood' && e.target.name !== 'mveg')) return;
+  sheetCtx[e.target.name === 'mgood' ? 'good' : 'veg'] = e.target.checked;
+  paintCasera();
+});
+view.addEventListener('submit', e => {
+  const form = e.target.closest('.add-ing');
+  if (!form) return;
+  e.preventDefault();
+  const name = form.querySelector('input').value.trim().slice(0, 60);
+  if (!name) return;
+  const cat = form.dataset.cat;
+  const existing = fridgeItems(cat).find(i => i.name.toLowerCase() === name.toLowerCase());
+  if (existing) state.fridge.on[existing.id] = true;
+  else {
+    const id = 'own-' + newId();
+    state.fridge.custom.push({ id, cat, name });
+    state.fridge.on[id] = true;
+  }
+  save();
+  rerender();
+});
+
+
 
 function checkNewDay() {
   if (todayStr() !== shownToday && route.tab !== 'dia') render();
